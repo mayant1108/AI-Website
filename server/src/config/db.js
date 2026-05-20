@@ -2,15 +2,10 @@ const mongoose = require("mongoose");
 
 const connectDB = async () => {
   try {
-
-    await mongoose.connect(process.env.MONGO_URI);
-
-    console.log("MongoDB Connected");
-
+    const conn = await mongoose.connect(process.env.MONGODB_URI || "mongodb://localhost:27017/mayant");
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-
-    console.log("MongoDB Error:", error.message);
-
+    console.error(error.message);
     process.exit(1);
   }
 };

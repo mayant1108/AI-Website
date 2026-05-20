@@ -31,7 +31,10 @@ function Home() {
 
         <div className="mt-8 flex gap-4">
 
-          <button className="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-xl text-lg transition">
+          <button
+            className="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-xl text-lg transition"
+            onClick={() => window.location.href = "/login"}
+          >
             Start Free
           </button>
 

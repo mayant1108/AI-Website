@@ -1,3 +1,5 @@
+import GetStartedButton from "./GetStartedButton.jsx";
+
 function Navbar() {
   return (
     <nav className="flex items-center justify-between px-8 py-5 bg-black text-white border-b border-gray-800">
@@ -13,9 +15,9 @@ function Navbar() {
         <li className="hover:text-white cursor-pointer">Contact</li>
       </ul>
 
-      <button className="bg-purple-600 hover:bg-purple-700 px-5 py-2 rounded-lg">
-        Get Started
-      </button>
+      <GetStartedButton />
+
+      
 
     </nav>
   );

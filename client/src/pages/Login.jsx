@@ -1,4 +1,39 @@
+import { useState } from "react";
+import axios from "axios";
+
 function Login() {
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/api/auth/login",
+        {
+          email: formData.email,
+          password: formData.password,
+        }
+      );
+
+      localStorage.setItem("token", response.data.token);
+      alert(response.data.message || "Login Successful");
+      // You can also navigate to / if needed
+    } catch (error) {
+      alert(error?.response?.data?.message || "Login failed");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
 
@@ -11,7 +46,7 @@ function Login() {
           </span>
         </h2>
 
-        <form className="space-y-5">
+        <form className="space-y-5" onSubmit={handleSubmit}>
 
           <div>
             <label className="block mb-2 text-gray-400">
@@ -20,6 +55,9 @@ function Login() {
 
             <input
               type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
               placeholder="Enter your email"
               className="w-full bg-black border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
             />
@@ -32,6 +70,9 @@ function Login() {
 
             <input
               type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
               placeholder="Enter your password"
               className="w-full bg-black border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
             />
