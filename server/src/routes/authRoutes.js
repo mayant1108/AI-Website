@@ -3,12 +3,14 @@ const express = require("express");
 const router = express.Router();
 
 const {
-  signup,
-  login,
+  registerUser,
+  loginUser,
 } = require("../controllers/authController");
 
-router.post("/signup", signup);
+// Register
+router.post("/register", registerUser);
 
-router.post("/login", login);
+// Login
+router.post("/login", loginUser);
 
 module.exports = router;
