@@ -9,6 +9,7 @@ const {
 
 // Register
 router.post("/register", registerUser);
+router.post("/signup", registerUser);
 
 // Login
 router.post("/login", loginUser);

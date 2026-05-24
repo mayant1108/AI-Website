@@ -1,9 +1,12 @@
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Features from "../components/Features";
 import Pricing from "../components/Pricing";
 import Footer from "../components/Footer";
 
 function Home() {
+  const navigate = useNavigate();
+
   return (
     <div className="bg-black text-white min-h-screen overflow-hidden relative">
 
@@ -25,21 +28,24 @@ function Home() {
         </h1>
 
         <p className="text-gray-400 mt-6 text-lg max-w-2xl">
-          Chat with AI, generate images, summarize PDFs,
-          and boost your productivity using one smart platform.
+          Chat with official AI, generate and edit images,
+          and create video workflows from one premium studio experience.
         </p>
 
-        <div className="mt-8 flex gap-4">
+        <div className="mt-8 flex flex-col sm:flex-row gap-4">
 
           <button
             className="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-xl text-lg transition"
-            onClick={() => window.location.href = "/login"}
+            onClick={() => navigate("/login")}
           >
-            Start Free
+            Login
           </button>
 
-          <button className="border border-gray-700 hover:border-gray-500 px-6 py-3 rounded-xl text-lg transition">
-            Learn More
+          <button
+            className="border border-gray-700 hover:border-purple-500 px-6 py-3 rounded-xl text-lg transition"
+            onClick={() => navigate("/register")}
+          >
+            Register
           </button>
 
         </div>

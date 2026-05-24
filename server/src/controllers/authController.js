@@ -3,15 +3,37 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+const { getJwtSecret } = require("../config/secrets");
+
+const JWT_SECRET = getJwtSecret();
+const BCRYPT_HASH_REGEX = /^\$2[aby]\$\d{2}\$/;
+
+const sanitizeUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+});
+
 // ======================
 // Register User
 // ======================
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
+    const trimmedName = name?.trim();
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!trimmedName || !normalizedEmail || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email, and password are required",
+      });
+    }
 
     // Check User
-    const userExists = await User.findOne({ email });
+    const userExists = await User.findOne({ email: normalizedEmail });
 
     if (userExists) {
       return res.status(400).json({
@@ -25,19 +47,26 @@ const registerUser = async (req, res) => {
 
     // Create User
     const user = await User.create({
-      name,
-      email,
+      name: trimmedName,
+      email: normalizedEmail,
       password: hashedPassword,
     });
 
     res.status(201).json({
       success: true,
       message: "User Registered",
-      user,
+      user: sanitizeUser(user),
     });
 
   } catch (error) {
     console.log(error);
+
+    if (error.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        message: "User already exists",
+      });
+    }
 
     res.status(500).json({
       success: false,
@@ -52,9 +81,17 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!normalizedEmail || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
 
     // Find User
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return res.status(400).json({
@@ -63,11 +100,16 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Check Password
-    const isMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    // Support legacy plain-text passwords and upgrade them after login.
+    let isMatch = false;
+
+    if (BCRYPT_HASH_REGEX.test(user.password)) {
+      isMatch = await bcrypt.compare(password, user.password);
+    } else if (password === user.password) {
+      isMatch = true;
+      user.password = await bcrypt.hash(password, 10);
+      await user.save();
+    }
 
     if (!isMatch) {
       return res.status(400).json({
@@ -81,7 +123,7 @@ const loginUser = async (req, res) => {
       {
         id: user._id,
       },
-      process.env.JWT_SECRET,
+      JWT_SECRET,
       {
         expiresIn: "7d",
       }
@@ -91,7 +133,7 @@ const loginUser = async (req, res) => {
       success: true,
       message: "Login Successful",
       token,
-      user,
+      user: sanitizeUser(user),
     });
 
   } catch (error) {

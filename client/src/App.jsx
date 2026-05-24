@@ -3,9 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
-
-import ImageComponent from "./pages/ImageComponent.jsx";
-import ChatComponent from "./pages/ChatComponent.jsx";
+import AIStudio from "./pages/AIStudio.jsx";
 
 function App() {
   return (
@@ -14,8 +12,10 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/chat" element={<ChatComponent />} />
-        <Route path="/image" element={<ImageComponent />} />
+        <Route path="/studio" element={<AIStudio initialTab="chat" />} />
+        <Route path="/chat" element={<AIStudio initialTab="chat" />} />
+        <Route path="/image" element={<AIStudio initialTab="image" />} />
+        <Route path="/video" element={<AIStudio initialTab="video" />} />
       </Routes>
     </BrowserRouter>
   );

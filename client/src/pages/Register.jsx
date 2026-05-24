@@ -1,7 +1,9 @@
 import { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 function Register() {
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -24,17 +26,21 @@ function Register() {
     try {
 
       const response = await axios.post(
-        "http://localhost:5000/api/auth/signup",
+        "http://localhost:5000/api/auth/register",
         formData
       );
 
       alert(response.data.message);
-
-      console.log(response.data);
+      setFormData({
+        name: "",
+        email: "",
+        password: "",
+      });
+      navigate("/login");
 
     } catch (error) {
 
-      alert(error.response.data.message);
+      alert(error?.response?.data?.message || "Register failed");
 
     }
   };
@@ -85,6 +91,16 @@ function Register() {
           </button>
 
         </form>
+
+        <p className="text-gray-400 text-center mt-6">
+          Already have an account?{" "}
+          <span
+            className="text-purple-500 cursor-pointer"
+            onClick={() => navigate("/login")}
+          >
+            Login
+          </span>
+        </p>
 
       </div>
 
